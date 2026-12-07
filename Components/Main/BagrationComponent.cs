@@ -13,10 +13,10 @@ using System.Linq;
 
 namespace Portia.Lite.Components.Main
 {
-   public class BagrationStructureComponent : GenericBase
+   public class BagrationComponent : GenericBase
    {
-      public BagrationStructureComponent() : base(nameof(BagrationStructure),
-         Docs.BagrationStructure,
+      public BagrationComponent() : base(nameof(Bagration),
+         Docs.Bagration,
          Naming.Tab,
          Naming.Logic,
          addTabToName: true)
@@ -30,39 +30,41 @@ namespace Portia.Lite.Components.Main
 
       protected override void AddInputFields()
       {
-         InManager.AddCurveParameter(nameof(BagrationStructure.Curves),
-            nameof(BagrationStructure.Curves),
-            Docs.BagrationStructureCurves.Add(Prefix.CurveList),
+         InManager.AddCurveParameter(nameof(Bagration.Curves),
+            nameof(Bagration.Curves),
+            Docs.BagrationCurves.Add(Prefix.CurveList),
             GH_ParamAccess.list);
 
-         InEnum(nameof(Host),
-                  Docs.BagrationHost + typeof(Host).ToEnumString(),
-                  default(Host).ToString())
+         InEnum(nameof(HostShape),
+                  Docs.BagrationHostShape + typeof(HostShape).ToEnumString(),
+                  default(HostShape).ToString())
               .InEnum(nameof(Hierarchy),
                   Docs.BagrationHierarchy + typeof(Hierarchy).ToEnumString(),
                   default(Hierarchy).ToString())
-              .InEnum(nameof(Part),
-                  Docs.BagrationPart + typeof(Part).ToEnumString(),
-                  default(Part).ToString())
+              .InEnum(nameof(SubZone),
+                  Docs.BagrationSubZone + typeof(SubZone).ToEnumString(),
+                  default(SubZone).ToString())
               .InEnum(nameof(StructuralType),
                   Docs.BagrationStructuralType + typeof(StructuralType).ToEnumString(),
                   default(StructuralType).ToString())
-              .InDouble(nameof(BagrationStructureFeature.CrossSectionRadius),
+              .InDouble(nameof(BagrationFeature.CrossSectionRadius),
                   Docs.CrossSectionRadius)
-              .InString(nameof(BagrationStructureFeature.Tag),
+              .InString(nameof(BagrationFeature.Tag),
                   Docs.BagrationTag,
-                  "")
-              .InString(nameof(BagrationStructureFeature.Name),
-                  Docs.Name,
-                  BagrationStructureFeature.FeatureName);
+                  "");
 
-         SetInputParameterOptionality(new[] { 1, 2, 3, 4, 6, 7 });
+         SetInputParameterOptionality(new[] { 1, 2, 3, 4, 6 });
       }
 
       protected override void AddOutputFields()
       {
-         OutJson(nameof(BagrationStructure),
-            Docs.BagrationStructure);
+         OutJson(nameof(Bagration),
+            Docs.Bagration);
+
+         OutManager.AddCurveParameter(nameof(Bagration.Curves),
+            nameof(Bagration.Curves),
+            Docs.BagrationCurves,
+            GH_ParamAccess.list);
       }
 
       public override void AddedToDocument(
@@ -70,7 +72,7 @@ namespace Portia.Lite.Components.Main
       {
          base.AddedToDocument(document);
 
-         HostValueList.Create()
+         HostShapeValueList.Create()
                       .AddAsSource(this,
                           1);
 
@@ -78,7 +80,7 @@ namespace Portia.Lite.Components.Main
                            .AddAsSource(this,
                                2);
 
-         PartValueList.Create()
+         SubZoneValueList.Create()
                       .AddAsSource(this,
                           3);
 
@@ -100,23 +102,17 @@ namespace Portia.Lite.Components.Main
             return;
          }
 
-         string name = da.GetOptionalItem(7,
-            BagrationStructureFeature.FeatureName);
-
-         BagrationStructure structure = new()
+         Bagration bagration = new()
          {
             Curves = curves.Where(x => x != null)
                            .ToList(),
-            BagrationStructureFeature = new BagrationStructureFeature
+            BagrationFeature = new BagrationFeature
             {
-               Name = string.IsNullOrWhiteSpace(name)
-                     ? BagrationStructureFeature.FeatureName
-                     : name,
-               Host = (Host)da.GetOptionalItem(1,
+               HostShape = (HostShape)da.GetOptionalItem(1,
                   0),
                Hierarchy = (Hierarchy)da.GetOptionalItem(2,
                   0),
-               Part = (Part)da.GetOptionalItem(3,
+               SubZone = (SubZone)da.GetOptionalItem(3,
                   0),
                StructuralType = (StructuralType)da.GetOptionalItem(4,
                   0),
@@ -126,12 +122,15 @@ namespace Portia.Lite.Components.Main
             }
          };
 
-         structure.Guard();
+         bagration.Guard();
 
-         Message = $"{structure.Curves.Count} curves · {structure.BagrationStructureFeature.Part}";
+         Message = $"{bagration.Curves.Count} curves · {bagration.BagrationFeature.SubZone}";
 
          da.SetData(0,
-            structure.ToJson());
+            bagration.ToJson());
+
+         da.SetDataList(1,
+            bagration.Curves);
       }
    }
 }

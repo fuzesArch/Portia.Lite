@@ -46,5 +46,7 @@ namespace Portia.Lite.Core.Primitives
       [Category("Layers")] BuildPattern = 101,
 
       [Category("Layers")] BuildModels = 102,
+
+      [Category("Bagration")] GetBagrations = 103,
    }
 }

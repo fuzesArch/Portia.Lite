@@ -3,15 +3,15 @@ using System;
 
 namespace Portia.Lite.Components.ValueLists
 {
-   public class HostValueList : AbsHostValueList
+   public class HostShapeValueList : AbsHostShapeValueList
    {
-      public HostValueList() : base(Naming.Tab,
+      public HostShapeValueList() : base(Naming.Tab,
          Naming.Primitives)
       { }
 
       public override Guid ComponentGuid =>
             new("26a642ec-a213-48db-b7f4-474faa850f78");
 
-      public static HostValueList Create() => new();
+      public static HostShapeValueList Create() => new();
    }
 }

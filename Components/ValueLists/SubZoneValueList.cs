@@ -3,15 +3,15 @@ using System;
 
 namespace Portia.Lite.Components.ValueLists
 {
-   public class PartValueList : AbsPartValueList
+   public class SubZoneValueList : AbsSubZoneValueList
    {
-      public PartValueList() : base(Naming.Tab,
+      public SubZoneValueList() : base(Naming.Tab,
          Naming.Primitives)
       { }
 
       public override Guid ComponentGuid =>
             new("ff544c56-05df-4ad9-983c-d1858b8f0649");
 
-      public static PartValueList Create() => new();
+      public static SubZoneValueList Create() => new();
    }
 }

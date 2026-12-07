@@ -99,10 +99,10 @@
     <Compile Include="Components\Main\UnpackGraphComponent.cs" />
     <Compile Include="Components\Main\UnpackNodesComponent.cs" />
     <Compile Include="Components\Naming.cs" />
-    <Compile Include="Components\Main\BagrationStructureComponent.cs" />
-    <Compile Include="Components\ValueLists\HostValueList.cs" />
+    <Compile Include="Components\Main\BagrationComponent.cs" />
+    <Compile Include="Components\ValueLists\HostShapeValueList.cs" />
     <Compile Include="Components\ValueLists\HierarchyValueList.cs" />
-    <Compile Include="Components\ValueLists\PartValueList.cs" />
+    <Compile Include="Components\ValueLists\SubZoneValueList.cs" />
     <Compile Include="Components\ValueLists\StructuralTypeValueList.cs" />
     <Compile Include="Components\Main\GraphComponent.cs" />
     <Compile Include="Components\Main\SetGraph.cs" />

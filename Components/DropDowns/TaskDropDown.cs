@@ -1,6 +1,7 @@
 using Grasshopper.Kernel;
 using Grasshopper.Kernel.Parameters;
 using Portia.Infrastructure.Components;
+using Portia.Infrastructure.Components.ValueLists;
 using Portia.Infrastructure.DocStrings;
 using Portia.Infrastructure.Features.Base;
 using Portia.Infrastructure.Graphs;
@@ -24,6 +25,8 @@ using Portia.Infrastructure.Tasks.TypeSettingByIndex;
 using Portia.Infrastructure.Primitives.Dtos;
 using Portia.Infrastructure.Tasks.FeatureSetting;
 using Portia.Infrastructure.Validators;
+using Portia.Infrastructure.Tasks.Querying;
+using Portia.Lite.Components.ValueLists;
 using Portia.Lite.Core.Primitives;
 using System;
 using System.Collections.Generic;
@@ -586,8 +589,80 @@ namespace Portia.Lite.Components.DropDowns
                   ByBuildModels,
                   Docs.BuildModels)
             },
+            {
+               TaskMode.GetBagrations, new ParameterSetup(
+                  new List<ParameterConfig>
+                  {
+                     SelectionParam(nameof(GetBagrations.HostShapes),
+                        Docs.BagrationHostShape,
+                        () => HostShapeValueList.Create()
+                                                .AsCheckList()),
+                     SelectionParam(nameof(GetBagrations.Hierarchies),
+                        Docs.BagrationHierarchy,
+                        () => HierarchyValueList.Create()
+                                                .AsCheckList()),
+                     SelectionParam(nameof(GetBagrations.SubZones),
+                        Docs.BagrationSubZone,
+                        () => SubZoneValueList.Create()
+                                              .AsCheckList()),
+                     SelectionParam(nameof(GetBagrations.StructuralTypes),
+                        Docs.BagrationStructuralType,
+                        () => StructuralTypeValueList.Create()
+                                                     .AsCheckList()),
+                     new(() => new Param_Number(),
+                        nameof(GetBagrations.Transparency),
+                        Docs.BagrationTransparency.Add(Prefix.Double),
+                        GH_ParamAccess.item,
+                        isOptional: true),
+                     new(() => new Param_String(),
+                        nameof(GetBagrations.Title),
+                        Docs.BagrationReportTitle.Add(Prefix.String),
+                        GH_ParamAccess.item,
+                        isOptional: true),
+                     new(() => new Param_String(),
+                        nameof(GetBagrations.FirstColumnValues),
+                        Docs.FirstColumnValues.Add(Prefix.StringList),
+                        GH_ParamAccess.list,
+                        isOptional: true),
+                     new(() => new Param_String(),
+                        nameof(GetBagrations.SecondColumnValues),
+                        Docs.SecondColumnValues.Add(Prefix.StringList),
+                        GH_ParamAccess.list,
+                        isOptional: true)
+                  },
+                  ByGetBagrations,
+                  Docs.GetBagrations)
+            },
          };
       }
+
+      private static ParameterConfig SelectionParam(
+         string name,
+         string description,
+         Func<IAbsValueList> listFactory) =>
+            new(() => new Param_Integer(),
+               name,
+               (description + " " + Docs.BagrationSelection)
+                    .Add(Prefix.IntegerList),
+               GH_ParamAccess.list,
+               isOptional: true,
+               listFactory: listFactory);
+
+      private void ByGetBagrations(
+         IGH_DataAccess da) =>
+            _task = new GetBagrations
+            {
+               HostShapes = da.GetOptionalItems<int>(0),
+               Hierarchies = da.GetOptionalItems<int>(1),
+               SubZones = da.GetOptionalItems<int>(2),
+               StructuralTypes = da.GetOptionalItems<int>(3),
+               Transparency = da.GetOptionalItem(4,
+                  50.0),
+               Title = da.GetOptionalItem(5,
+                  ""),
+               FirstColumnValues = da.GetOptionalItems<string>(6),
+               SecondColumnValues = da.GetOptionalItems<string>(7)
+            };
 
       // ---------------------------------------------------------------- layers
 
