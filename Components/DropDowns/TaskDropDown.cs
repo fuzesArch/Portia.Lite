@@ -3,6 +3,7 @@ using Grasshopper.Kernel.Parameters;
 using Portia.Infrastructure.Components;
 using Portia.Infrastructure.Components.ValueLists;
 using Portia.Infrastructure.DocStrings;
+using Portia.Infrastructure.Features.Bagration;
 using Portia.Infrastructure.Features.Base;
 using Portia.Infrastructure.Graphs;
 using Portia.Infrastructure.Helps;
@@ -608,30 +609,44 @@ namespace Portia.Lite.Components.DropDowns
                      SelectionParam(nameof(GetBagrations.StructuralTypes),
                         Docs.BagrationStructuralType,
                         () => StructuralTypeValueList.Create()
-                                                     .AsCheckList()),
-                     new(() => new Param_Number(),
-                        nameof(GetBagrations.Transparency),
-                        Docs.BagrationTransparency.Add(Prefix.Double),
+                                                     .AsCheckList())
+                  }.Concat(BagrationOutputParams())
+                   .ToList(),
+                  ByGetBagrations,
+                  Docs.GetBagrations)
+            },
+            {
+               TaskMode.GetBagrationsFromState, new ParameterSetup(
+                  new List<ParameterConfig>
+                  {
+                     new(() => new Param_Integer(),
+                        nameof(GetBagrationsFromState.DisplayState),
+                        Docs.BagrationDisplayState.Add(Prefix.Integer),
                         GH_ParamAccess.item,
-                        isOptional: true),
+                        listFactory: DisplayStateValueList.Create)
+                  }.Concat(BagrationOutputParams())
+                   .ToList(),
+                  ByGetBagrationsFromState,
+                  Docs.GetBagrationsFromState)
+            },
+            {
+               TaskMode.GetBagrationScene, new ParameterSetup(
+                  new List<ParameterConfig>
+                  {
                      new(() => new Param_String(),
-                        nameof(GetBagrations.Title),
+                        nameof(GetBagrationScene.Title),
                         Docs.BagrationReportTitle.Add(Prefix.String),
                         GH_ParamAccess.item,
                         isOptional: true),
-                     new(() => new Param_String(),
-                        nameof(GetBagrations.FirstColumnValues),
-                        Docs.FirstColumnValues.Add(Prefix.StringList),
-                        GH_ParamAccess.list,
-                        isOptional: true),
-                     new(() => new Param_String(),
-                        nameof(GetBagrations.SecondColumnValues),
-                        Docs.SecondColumnValues.Add(Prefix.StringList),
-                        GH_ParamAccess.list,
-                        isOptional: true)
+                     JsonsParam(nameof(GetBagrationScene.BagrationMeshes),
+                        Docs.BagrationMeshGroups,
+                        true),
+                     JsonsParam(nameof(GetBagrationScene.BagrationClippers),
+                        Docs.BagrationClippers,
+                        true)
                   },
-                  ByGetBagrations,
-                  Docs.GetBagrations)
+                  ByGetBagrationScene,
+                  Docs.GetBagrationScene)
             },
          };
       }
@@ -648,21 +663,87 @@ namespace Portia.Lite.Components.DropDowns
                isOptional: true,
                listFactory: listFactory);
 
+      private static IEnumerable<ParameterConfig> BagrationOutputParams() =>
+            new List<ParameterConfig>
+            {
+               new(() => new Param_Number(),
+                  nameof(GetBagrations.Transparency),
+                  Docs.BagrationTransparency.Add(Prefix.Double),
+                  GH_ParamAccess.item,
+                  isOptional: true),
+               new(() => new Param_String(),
+                  nameof(GetBagrations.Title),
+                  Docs.BagrationReportTitle.Add(Prefix.String),
+                  GH_ParamAccess.item,
+                  isOptional: true),
+               new(() => new Param_String(),
+                  nameof(GetBagrations.FirstColumnValues),
+                  Docs.FirstColumnValues.Add(Prefix.StringList),
+                  GH_ParamAccess.list,
+                  isOptional: true),
+               new(() => new Param_String(),
+                  nameof(GetBagrations.SecondColumnValues),
+                  Docs.SecondColumnValues.Add(Prefix.StringList),
+                  GH_ParamAccess.list,
+                  isOptional: true)
+            };
+
+      private static T WithBagrationOutputs<T>(
+         T task,
+         IGH_DataAccess da,
+         int first) where T : GetBagrations
+      {
+         task.Transparency = da.GetOptionalItem(first,
+            50.0);
+
+         task.Title = da.GetOptionalItem(first + 1,
+            "");
+
+         task.FirstColumnValues = da.GetOptionalItems<string>(first + 2);
+         task.SecondColumnValues = da.GetOptionalItems<string>(first + 3);
+
+         return task;
+      }
+
       private void ByGetBagrations(
          IGH_DataAccess da) =>
-            _task = new GetBagrations
+            _task = WithBagrationOutputs(new GetBagrations
+               {
+                  HostShapes = da.GetOptionalItems<int>(0),
+                  Hierarchies = da.GetOptionalItems<int>(1),
+                  SubZones = da.GetOptionalItems<int>(2),
+                  StructuralTypes = da.GetOptionalItems<int>(3)
+               },
+               da,
+               4);
+
+      private void ByGetBagrationScene(
+         IGH_DataAccess da) =>
+            _task = new GetBagrationScene
             {
-               HostShapes = da.GetOptionalItems<int>(0),
-               Hierarchies = da.GetOptionalItems<int>(1),
-               SubZones = da.GetOptionalItems<int>(2),
-               StructuralTypes = da.GetOptionalItems<int>(3),
-               Transparency = da.GetOptionalItem(4,
-                  50.0),
-               Title = da.GetOptionalItem(5,
-                  ""),
-               FirstColumnValues = da.GetOptionalItems<string>(6),
-               SecondColumnValues = da.GetOptionalItems<string>(7)
+               Title = da.GetOptionalItem(0,
+                  "Bagration"),
+               BagrationMeshes = da.GetOptionalItems<string>(1)
+                                   .Where(x => !string.IsNullOrWhiteSpace(x))
+                                   .FromJson<BagrationMesh>()
+                                   .ToList(),
+               BagrationClippers = da.GetOptionalItems<string>(2)
+                                     .Where(x => !string.IsNullOrWhiteSpace(x))
+                                     .FromJson<BagrationClipper>()
+                                     .ToList()
             };
+
+      private void ByGetBagrationsFromState(
+         IGH_DataAccess da) =>
+            _task = da.GetItem(0,
+               out int state)
+                  ? WithBagrationOutputs(new GetBagrationsFromState
+                     {
+                        DisplayState = (DisplayState)state
+                     },
+                     da,
+                     1)
+                  : null;
 
       // ---------------------------------------------------------------- layers
 
