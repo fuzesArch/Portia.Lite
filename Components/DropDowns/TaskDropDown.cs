@@ -620,9 +620,9 @@ namespace Portia.Lite.Components.DropDowns
                   new List<ParameterConfig>
                   {
                      new(() => new Param_Integer(),
-                        nameof(GetBagrationsFromState.DisplayState),
-                        Docs.BagrationDisplayState.Add(Prefix.Integer),
-                        GH_ParamAccess.item,
+                        nameof(GetBagrationsFromState.DisplayStates),
+                        Docs.BagrationDisplayStates.Add(Prefix.IntegerList),
+                        GH_ParamAccess.list,
                         listFactory: DisplayStateValueList.Create)
                   }.Concat(BagrationOutputParams())
                    .ToList(),
@@ -735,11 +735,12 @@ namespace Portia.Lite.Components.DropDowns
 
       private void ByGetBagrationsFromState(
          IGH_DataAccess da) =>
-            _task = da.GetItem(0,
-               out int state)
+            _task = da.GetItems(0,
+               out List<int> states)
                   ? WithBagrationOutputs(new GetBagrationsFromState
                      {
-                        DisplayState = (DisplayState)state
+                        DisplayStates = states.Select(x => (DisplayState)x)
+                                              .ToList()
                      },
                      da,
                      1)
