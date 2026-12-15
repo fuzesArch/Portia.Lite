@@ -286,6 +286,23 @@ namespace Portia.Lite.Components.DropDowns
          _task = new SetEdgeTypesInOrder { Types = types };
       }
 
+      protected void BySetFeaturesInOrder<T>(
+         IGH_DataAccess da)
+            where T : AbsSetFeaturesInOrderTask, new()
+      {
+         if (!da.GetItems(0,
+            out List<string> jsons))
+         {
+            return;
+         }
+
+         _task = new T
+         {
+            Features = jsons.FromJson<IFeature>()
+                            .ToList()
+         };
+      }
+
       protected void ByAiResponse(
          IGH_DataAccess da)
       {
@@ -406,6 +423,26 @@ namespace Portia.Lite.Components.DropDowns
                         { TypesParam() },
                   BySetEdgeTypesInOrder,
                   Docs.SetEdgeTypesByIndex)
+            },
+            {
+               TaskMode.SetNodeFeaturesInOrder,
+               new ParameterSetup(new List<ParameterConfig>
+                  {
+                     JsonsParam(nameof(Docs.NodeFeatures),
+                        Docs.SetNodeFeaturesInOrder)
+                  },
+                  BySetFeaturesInOrder<SetNodeFeaturesInOrder>,
+                  Docs.SetNodeFeaturesInOrder)
+            },
+            {
+               TaskMode.SetEdgeFeaturesInOrder,
+               new ParameterSetup(new List<ParameterConfig>
+                  {
+                     JsonsParam(nameof(Docs.EdgeFeatures),
+                        Docs.SetEdgeFeaturesInOrder)
+                  },
+                  BySetFeaturesInOrder<SetEdgeFeaturesInOrder>,
+                  Docs.SetEdgeFeaturesInOrder)
             },
             {
                TaskMode.FilterNodes, new ParameterSetup(

@@ -7,6 +7,8 @@ namespace Portia.Lite.Core.Primitives
       SetNodeTypes,
       SetEdgeTypes,
       SetEdgeTypesInOrder,
+      SetNodeFeaturesInOrder,
+      SetEdgeFeaturesInOrder,
       FilterNodes,
       FilterEdges,
 
